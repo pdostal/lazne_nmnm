@@ -12,13 +12,9 @@
   },
   "entity": {
     "sensor": {
-      "areal": {"name": "Visitors - complex"},
       "bazen": {"name": "Visitors - pool"},
       "fitness": {"name": "Visitors - fitness"},
       "wellness": {"name": "Visitors - wellness"},
-      "koupele": {"name": "Visitors - baths"},
-      "masaze": {"name": "Visitors - massages"},
-      "solarium": {"name": "Visitors - solarium"},
       "sauna": {"name": "Sauna access"}
     },
     "binary_sensor": {

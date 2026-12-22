@@ -6,7 +6,7 @@ The integration is unofficial and is not affiliated with the City of Nové Měst
 
 ## Features
 
-- Seven live visitor-count sensors.
+- Three live visitor-count sensors.
 - Pool, fitness, and wellness open/closed binary sensors.
 - Current men's, women's, shared, or closed sauna access.
 - Opening-hours parsing from the published regular and seasonal schedules.
@@ -23,9 +23,9 @@ The integration is unofficial and is not affiliated with the City of Nové Měst
 
 Opening-status and sauna entities are recalculated locally once per minute. This does not generate additional website requests.
 
-The website returns HTML rather than an API response. The integration parses the visitor table and every opening-hours table with the columns `Bazén`, `Fitness`, and `Wellness`. A bounded seasonal schedule takes precedence over the newest applicable open-ended schedule. Both hyphens and en dashes are accepted in time ranges.
+The website returns HTML rather than an API response. The integration parses the current visitor tiles (`Bazén`, `Fitness`, `Wellness`) with a fallback for the legacy visitor table, and every opening-hours table with the columns `Bazén`, `Fitness`, and `Wellness`. A bounded seasonal schedule takes precedence over the newest applicable open-ended schedule. Both hyphens and en dashes are accepted in time ranges.
 
-The site's visitor labels currently include the icon-font remnants `GWellness` and `LMasáže`; these are normalized to `Wellness` and `Masáže`.
+Legacy visitor tables are still accepted, with the icon-font remnants `GWellness` and `LMasáže` normalized to `Wellness` and `Masáže`.
 
 ## Entities
 
@@ -33,13 +33,9 @@ Exact entity IDs can receive a numeric suffix if the same ID already exists in H
 
 | Entity | Meaning |
 | --- | --- |
-| `sensor.mestske_lazne_nove_mesto_na_morave_visitors_complex` | Visitors in the whole complex |
 | `sensor.mestske_lazne_nove_mesto_na_morave_visitors_pool` | Visitors in the pool |
 | `sensor.mestske_lazne_nove_mesto_na_morave_visitors_fitness` | Visitors in fitness |
 | `sensor.mestske_lazne_nove_mesto_na_morave_visitors_wellness` | Visitors in wellness |
-| `sensor.mestske_lazne_nove_mesto_na_morave_visitors_baths` | Visitors in baths |
-| `sensor.mestske_lazne_nove_mesto_na_morave_visitors_massages` | Visitors in massages |
-| `sensor.mestske_lazne_nove_mesto_na_morave_visitors_solarium` | Visitors in the solarium |
 | `binary_sensor.mestske_lazne_nove_mesto_na_morave_pool_open` | Whether the pool is currently open |
 | `binary_sensor.mestske_lazne_nove_mesto_na_morave_fitness_open` | Whether fitness is currently open |
 | `binary_sensor.mestske_lazne_nove_mesto_na_morave_wellness_open` | Whether wellness is currently open |
@@ -97,7 +93,7 @@ python3 tests/test_schedule_parsing.py
 python3 -m compileall -q custom_components tests
 ```
 
-Fixtures under `tests/fixtures` are trimmed snapshots of actual website responses. Tests cover complete occupancy extraction, required-row validation, regular and summer schedule parsing, seasonal precedence, sauna access transitions, opening-boundary behavior, and dates outside all schedules.
+Fixtures under `tests/fixtures` are trimmed snapshots of actual website responses. Tests cover occupancy extraction from both current tiles and the legacy table, required-row validation, regular and summer schedule parsing, seasonal precedence, sauna access transitions, opening-boundary behavior, and dates outside all schedules.
 
 ## Continuous integration
 

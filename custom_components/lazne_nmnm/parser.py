@@ -17,7 +17,7 @@ AREA_LABELS = {
     "Masáže": "masaze",
     "Solárium": "solarium",
 }
-EXPECTED_AREAS = frozenset(AREA_LABELS.values())
+EXPECTED_AREAS = frozenset({"bazen", "fitness", "wellness"})
 WEEKDAYS = ("Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle")
 
 
@@ -95,6 +95,41 @@ class _TableParser(HTMLParser):
             self._outside.append(data)
 
 
+class _TileParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tiles: list[tuple[str, str]] = []
+        self._field: str | None = None
+        self._value: list[str] = []
+        self._name: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag != "span":
+            return
+        classes = (dict(attrs).get("class") or "").split()
+        if "nmnm-obsazenost__nazev" in classes:
+            self._field = "name"
+            self._value = []
+        elif "nmnm-obsazenost__pocet" in classes:
+            self._field = "count"
+            self._value = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag != "span" or self._field is None:
+            return
+        value = _clean(" ".join(self._value))
+        if self._field == "name":
+            self._name = value
+        elif self._name is not None:
+            self.tiles.append((self._name, value))
+            self._name = None
+        self._field = None
+
+    def handle_data(self, data: str) -> None:
+        if self._field is not None:
+            self._value.append(data)
+
+
 def _clean(value: str) -> str:
     return " ".join(unescape(value).replace("\xa0", " ").split())
 
@@ -106,13 +141,19 @@ def _tables(document: str) -> list[_Table]:
 
 
 def parse_occupancy(document: str) -> dict[str, int]:
-    """Parse all expected visitor counts from an HTML table."""
+    """Parse all expected visitor counts from visitor tiles or a legacy table."""
     values: dict[str, int] = {}
     for table in _tables(document):
         for row in table.rows:
             if len(row) != 2 or row[0] not in AREA_LABELS or not row[1].isdigit():
                 continue
             values[AREA_LABELS[row[0]]] = int(row[1])
+
+    tile_parser = _TileParser()
+    tile_parser.feed(document)
+    for name, count in tile_parser.tiles:
+        if name in AREA_LABELS and count.isdigit():
+            values[AREA_LABELS[name]] = int(count)
 
     missing = EXPECTED_AREAS - values.keys()
     if missing:

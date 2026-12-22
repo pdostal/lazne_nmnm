@@ -29,15 +29,7 @@ OCCUPANCY_SENSORS = tuple(
         icon="mdi:account-group",
         state_class=SensorStateClass.MEASUREMENT,
     )
-    for area in (
-        "areal",
-        "bazen",
-        "fitness",
-        "wellness",
-        "koupele",
-        "masaze",
-        "solarium",
-    )
+    for area in ("bazen", "fitness", "wellness")
 )
 
 

@@ -12,13 +12,9 @@
   },
   "entity": {
     "sensor": {
-      "areal": {"name": "Návštěvníci - areál"},
       "bazen": {"name": "Návštěvníci - bazén"},
       "fitness": {"name": "Návštěvníci - fitness"},
       "wellness": {"name": "Návštěvníci - wellness"},
-      "koupele": {"name": "Návštěvníci - koupele"},
-      "masaze": {"name": "Návštěvníci - masáže"},
-      "solarium": {"name": "Návštěvníci - solárium"},
       "sauna": {"name": "Režim sauny"}
     },
     "binary_sensor": {
